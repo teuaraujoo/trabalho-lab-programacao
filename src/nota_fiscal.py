@@ -1,56 +1,56 @@
-# receber dados dos cliente
-# receber dados da operaca - preco e descricao
-# colocar data da operacao Date now()
-#  UUID aleatório
-# **buscar** informações da empresa
-
-from datetime import datetime
 import uuid
-from empresa import empresa
-
-def gerarNotaFiscal(nome, telefone, cpf, preco, descricao):
-    data = datetime.now()
-    identificador = str(uuid.uuid4())
-
-    dadosCliente = {
-        "nome": nome,
-        "telefone": telefone,
-        "cpf": cpf
-    }
-
-    dadosCompra = {
-        "identificador": identificador,
-        "data": data.strftime("%d/%m/%Y %H:%M"),
-        "preco": preco,
-        "descricao": descricao,
-    }
-
-    return printarNotaFiscal(empresa, dadosCliente, dadosCompra)
+from datetime import datetime
 
 
-def printarNotaFiscal(dadosEmpresa, dadosCliente, dadosCompra):
-        print("======================================")
-        print("              NOTA FISCAL             ")
-        print("======================================")
-        print("EMPRESA") 
+# Nota fiscal de uma compra finalizada
+class NotaFiscal:
+    LINHA = "=" * 40       # atributos da CLASSE: iguais para todas as notas
+    SEPARADOR = "-" * 40
+
+    # Guarda os dados da compra e gera número único e data/hora atual
+    def __init__(self, empresa, itens, total, metodo, cliente=None):
+        self.numero = str(uuid.uuid4())
+        self.data = datetime.now()
+        self.empresa = empresa
+        self.itens = itens
+        self.total = total
+        self.metodo = metodo
+        self.cliente = cliente
+
+    # Mostra a nota completa na tela: empresa, cliente, itens e total
+    def imprimir(self):
+        # Cabeçalho e dados da empresa
+        print(self.LINHA)
+        print("              NOTA FISCAL")
+        print(self.LINHA)
+        print("EMPRESA")
+        print("Nome:", self.empresa.nome)
+        print("CNPJ:", self.empresa.cnpj)
+        print("Telefone:", self.empresa.telefone)
+        print(self.SEPARADOR)
+
+        # Dados do cliente, se ele se identificou (senão, consumidor anônimo)
+        print("CLIENTE")
+        if self.cliente is not None:
+            print("Nome:", self.cliente.nome)
+            print("CPF:", self.cliente.cpf_formatado())
+            print("Telefone:", self.cliente.telefone_formatado())
+        else:
+            print("Consumidor não identificado")
+        print(self.SEPARADOR)
+
+        # Dados da compra e lista de itens
+        print("COMPRA")
+        print("Número:", self.numero)
+        print("Data:", self.data.strftime("%d/%m/%Y %H:%M"))
+        print("Pagamento:", self.metodo)
         print()
-        print("Nome: ", dadosEmpresa["Nome"]) 
-        print("CNPJ: ", dadosEmpresa["CNPJ"]) 
-        print("Telefone: ", dadosEmpresa["Telefone"]) 
-        print("--------------------------------------")
-        print("CLIENTE") 
-        print()
-        print("Nome: ", dadosCliente["nome"]) 
-        print("CPF: ", dadosCliente["cpf"]) 
-        print("Telefone: ", dadosCliente["telefone"]) 
-        print("--------------------------------------")
-        print("COMPRA") 
-        print()
-        print("Numero: ", dadosCompra["identificador"]) 
-        print("Data: ", dadosCompra["data"]) 
-        print("Descricao: ", dadosCompra["descricao"]) 
-        print("--------------------------------------")
-        print("TOTAL: R$", dadosCompra["preco"])
-        print("======================================")
-        print("      OBRIGADO PELA PREFERENCIA!      ")
-        print("======================================")
+        for item in self.itens:
+            print(item)
+
+        # Total e rodapé
+        print(self.SEPARADOR)
+        print(f"TOTAL: R$ {self.total:.2f}")
+        print(self.LINHA)
+        print("      OBRIGADO PELA PREFERÊNCIA!")
+        print(self.LINHA)

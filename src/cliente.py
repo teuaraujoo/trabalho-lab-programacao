@@ -1,164 +1,173 @@
-# validador de CPF
-# limpar telefone e validar
-# limpar nome
-# verificar se o cliente ja esta cadastro ***
+# Mantém só os números de um texto, de forma recursiva (ex.: "(79) 9 8818" -> "7998818")
+def manter_digitos(texto):
+    # CASO BASE: texto vazio não tem dígitos
+    if texto == "":
+        return ""
+    # CASO RECURSIVO: olha a primeira letra e repete com o resto do texto
+    if texto[0].isdigit():
+        return texto[0] + manter_digitos(texto[1:])
+    return manter_digitos(texto[1:])
 
-# 1. Formato e Tamanho
-# • O CPF deve possuir exatamente 11 dígitos numéricos.
-# • Se houver máscara (como ###.###.###-##), os pontos e o traço devem ser removidos para considerar apenas os números.
 
-# 2. Dígitos Iguais (Sequências Inválidas)
-# • CPFs com todos os números iguais (como 000.000.000-00, 111.111.111-11, etc.) são considerados inválidos, embora matematicamente passem no cálculo.
+# Soma cada dígito multiplicado pelo seu peso (o peso diminui 1 a cada dígito), de forma recursiva
+def somar_pesos(digitos, peso):
+    # CASO BASE: sem dígitos, a soma é 0
+    if digitos == "":
+        return 0
+    # CASO RECURSIVO: primeiro dígito x peso + soma do resto com peso - 1
+    return int(digitos[0]) * peso + somar_pesos(digitos[1:], peso - 1)
 
-# 3. Cálculo do 1º Dígito Verificador
-# • Pega-se os 9 primeiros dígitos do CPF.
-# • Multiplica-se cada dígito, da esquerda para a direita, por pesos decrescentes de 10 a 2.
-# • Soma-se todos os resultados das multiplicações.
-# • Multiplica-se a soma por 10 e divide-se por 11 para obter o resto da divisão (ou faz-se soma % 11).
-# • Se o resto for menor que 2 (0 ou 1), o primeiro dígito verificador deve ser 0.
-# • Se o resto for 2 ou mais, o dígito será 11 menos o resto.
-# • O resultado deve ser igual ao 10º dígito do CPF.
 
-# 4. Cálculo do 2º Dígito Verificador
-# • Pega-se os 10 primeiros dígitos do CPF (os 9 iniciais mais o 1º dígito verificador já validado).
-# • Multiplica-se cada dígito, da esquerda para a direita, por pesos decrescentes de 11 a 2.
-# • Soma-se os produtos, multiplica-se por 10 e tira-se o resto da divisão por 11.
-# • Aplica-se a mesma regra: se o resto for menor que 2, o dígito é 0; caso contrário, é 11 menos o resto.
+# Calcula um dígito verificador do CPF a partir dos dígitos anteriores
+def calcular_digito_verificador(base):
+    resto = somar_pesos(base, len(base) + 1) % 11
+    if resto < 2:
+        return 0
+    return 11 - resto
 
-# def limpar_cpf(cpf) # parametro de uma funcao
-# cpfLimpo = limpar_cpf("065.265.075-90") # argumento de uma funcao
 
-clientes = [] 
+# Remove pontos, traço e espaços do CPF
+def limpar_cpf(cpf):
+    return cpf.replace(".", "").replace("-", "").strip()
 
-def limpar_nome(nome):
-    palavras = nome.split()
-    nome_limpo = " ".join(palavras)
-    return nome_limpo.title()
 
-def validar_telefone(telefone):
-    telefone = limpar_telefone(telefone)
-
-    if len(telefone) == 11:
-        return True
-
-    if len(telefone) < 11 or len(telefone) > 11 :
-        return False
-
-    if telefone[0] == "0":
-        return False
-
-    if len(telefone) == 11 and telefone[2] != "9":
-        return False
-
-def limpar_telefone(telefone):
-    numeros = ""
-
-    for caractere in telefone:
-        if caractere.isdigit():
-            numeros += caractere
-
-    return numeros
-
+# Verifica tamanho, dígitos repetidos e os dois dígitos verificadores do CPF
 def validar_cpf(cpf):
-    cpf = cpf.replace(".","").replace("-","").strip()
-
-    if not cpf.isdigit():
+    cpf = limpar_cpf(cpf)
+    # Precisa ter exatamente 11 números
+    if not cpf.isdigit() or len(cpf) != 11:
         return False
-
-    if len(cpf) !=11:
+    # Sequências como 111.111.111-11 são inválidas
+    if cpf == cpf[0] * 11:
         return False
-
-    if cpf == cpf[0]*11:
+    # Confere o 1º dígito verificador (usa os 9 primeiros números)
+    if int(cpf[9]) != calcular_digito_verificador(cpf[:9]):
         return False
-
-    if int(cpf[9]) != calcular_primeiro_digito(cpf):
+    # Confere o 2º dígito verificador (usa os 10 primeiros números)
+    if int(cpf[10]) != calcular_digito_verificador(cpf[:10]):
         return False
-
-    if int(cpf[10]) != calcular_segundo_digito(cpf):
-        return False
-
     return True
 
-def calcular_primeiro_digito(cpf):
-    nove_primeiros = cpf[:9]
-    soma = 0 
-    peso = 10 
 
-    for digito in nove_primeiros:
-        soma += int(digito) * peso
-        peso -= 1
-
-    resto = soma % 11
-
-    if resto < 2:
-        return 0 
-    else:
-        return 11 - resto 
-
-def calcular_segundo_digito(cpf):
-    dez_primeiros = cpf[:10]
-    soma = 0
-    peso = 11
-
-    for digito in dez_primeiros:
-        soma += int(digito) * peso
-        peso -= 1
-
-    resto = soma % 11
-
-    if resto <2:
-        return 0
-    else:
-        return 11 - resto
-        
-def cadastrar_clientes():
-# verificar se ja exsite cliente no arrayu
-# se exister retorna o encontrado
-# se nao exister cadastra o novo cliente e retorna o novo cliente cadastrado
-    cpf = input("CPF: ")
-    while not validar_cpf(cpf):
-        print("CPF inválido!")
-        cpf = input("CPF: ")
-    cpf = cpf.replace(".", "").replace("-", "").strip()
-
-    for cliente in clientes:
-        if cliente["cpf"] == cpf:
-            print("Cliente já cadastrado:", cliente["nome"])
-            return cliente
-
-    nome = limpar_nome(input("Nome: "))
-    while nome == "":
-        print("Nome não pode ficar vazio!")
-        nome = limpar_nome(input("Nome: "))
-
-    telefone = input("Telefone: ")
-    while not validar_telefone(telefone):
-        print("Telefone inválido!")
-        telefone = input("Telefone: ")
-    telefone = limpar_telefone(telefone)
+# Verifica se é um celular: 11 números, DDD sem 0 na frente e 9 logo depois do DDD
+def validar_telefone(telefone):
+    telefone = manter_digitos(telefone)
+    if len(telefone) != 11:
+        return False
+    if telefone[0] == "0":
+        return False
+    if telefone[2] != "9":
+        return False
+    return True
 
 
-    cliente = {
-        "nome": nome,
-        "telefone": telefone,
-        "cpf": cpf
-    }
-
-    clientes.append(cliente)
-    print("Cliente cadastrado com sucesso! ", clientes)
-    return cliente
+# Tira espaços extras e deixa as iniciais maiúsculas
+def limpar_nome(nome):
+    return " ".join(nome.split()).title()
 
 
-def identificar_cliente():
-    cpf = input("CPF do cliente: ")
-    while not validar_cpf(cpf):
-        print("CPF inválido!")
-        cpf = input("CPF do cliente: ")
-    cpf = cpf.replace(".", "").replace("-", "").strip()
+# Representa um cliente; os setters garantem que os dados sempre são válidos
+class Cliente:
+    # Cada atribuição abaixo passa pelo setter correspondente
+    def __init__(self, nome, telefone, cpf):
+        self.nome = nome
+        self.telefone = telefone
+        self.cpf = cpf
 
-    for cliente in clientes:
-        if cliente["cpf"] == cpf:
-            return cliente
+    # Deixa LER o nome
+    @property
+    def nome(self):
+        return self._nome
 
-    print("Cliente não cadastrado. Vamos cadastrar agora.")
-    return cadastrar_clientes()
+    # Valida o nome antes de guardar
+    @nome.setter
+    def nome(self, valor):
+        valor = limpar_nome(valor)
+        if valor == "" or ";" in valor:
+            raise ValueError("Nome inválido!")
+        self._nome = valor
+
+    # Deixa LER o telefone
+    @property
+    def telefone(self):
+        return self._telefone
+
+    # Valida o telefone antes de guardar (só os números)
+    @telefone.setter
+    def telefone(self, valor):
+        if not validar_telefone(valor):
+            raise ValueError("Telefone inválido! Use DDD + celular, ex.: (79) 9 8818-7373")
+        self._telefone = manter_digitos(valor)
+
+    # Deixa LER o CPF
+    @property
+    def cpf(self):
+        return self._cpf
+
+    # Valida o CPF antes de guardar (só os números)
+    @cpf.setter
+    def cpf(self, valor):
+        if not validar_cpf(valor):
+            raise ValueError("CPF inválido!")
+        self._cpf = limpar_cpf(valor)
+
+    # CPF com máscara 000.000.000-00
+    def cpf_formatado(self):
+        c = self._cpf
+        return f"{c[:3]}.{c[3:6]}.{c[6:9]}-{c[9:]}"
+
+    # Telefone com máscara (00) 0 0000-0000
+    def telefone_formatado(self):
+        t = self._telefone
+        return f"({t[:2]}) {t[2]} {t[3:7]}-{t[7:]}"
+
+    # Ensina o == : dois clientes são iguais se tiverem o mesmo CPF
+    def __eq__(self, outro):
+        return self.cpf == outro.cpf
+
+    # Texto mostrado no print(cliente)
+    def __str__(self):
+        return f"{self.nome} (CPF {self.cpf_formatado()})"
+
+    # Campos que serão gravados no arquivo
+    def para_registro(self):
+        return [self.nome, self.telefone, self.cpf]
+
+
+# Lista de clientes cadastrados (o cadastro TEM clientes), salva em arquivo
+class CadastroClientes:
+    # Cria a lista e carrega os clientes já salvos
+    def __init__(self, arquivo):
+        self.arquivo = arquivo
+        self.clientes = []
+        for campos in arquivo.ler():
+            # Ignora linhas incompletas ou com dados inválidos
+            if len(campos) != 3:
+                continue
+            try:
+                self.clientes.append(Cliente(campos[0], campos[1], campos[2]))
+            except ValueError as erro:
+                print("Cliente ignorado no arquivo:", erro)
+
+    # Procura um cliente pelo CPF (devolve None se não achar)
+    def buscar_por_cpf(self, cpf):
+        cpf = limpar_cpf(cpf)
+        for cliente in self.clientes:
+            if cliente.cpf == cpf:
+                return cliente
+        return None
+
+    # Adiciona um cliente novo (recusa CPF repetido) e salva no arquivo
+    def cadastrar(self, cliente):
+        for existente in self.clientes:
+            if existente == cliente:
+                raise ValueError("Cliente já cadastrado.")
+        self.clientes.append(cliente)
+        self.salvar()
+
+    # Grava todos os clientes no arquivo
+    def salvar(self):
+        registros = []
+        for cliente in self.clientes:
+            registros.append(cliente.para_registro())
+        self.arquivo.gravar(registros)
