@@ -66,6 +66,7 @@ def limpar_nome(nome):
     return " ".join(nome.split()).title()
 
 
+# POO: ENCAPSULAMENTO -> atributos protegidos (_nome, _telefone, _cpf) acessados por @property e setters que validam os dados
 # Representa um cliente; os setters garantem que os dados sempre são válidos
 class Cliente:
     # Cada atribuição abaixo passa pelo setter correspondente
@@ -134,6 +135,7 @@ class Cliente:
         return [self.nome, self.telefone, self.cpf]
 
 
+# POO: ABSTRAÇÃO -> esconde como os clientes são carregados e salvos no arquivo (buscar_por_cpf, cadastrar, salvar)
 # Lista de clientes cadastrados (o cadastro TEM clientes), salva em arquivo
 class CadastroClientes:
     # Cria a lista e carrega os clientes já salvos

@@ -2,6 +2,7 @@ import uuid
 from datetime import datetime
 
 
+# POO: ABSTRAÇÃO -> basta chamar imprimir(); a formatação da nota fica escondida dentro da classe
 # Nota fiscal de uma compra finalizada
 class NotaFiscal:
     LINHA = "=" * 40       # atributos da CLASSE: iguais para todas as notas

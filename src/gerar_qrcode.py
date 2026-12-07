@@ -4,6 +4,7 @@ from pathlib import Path
 import qrcode
 
 
+# POO: ABSTRAÇÃO + ENCAPSULAMENTO -> expõe gerar_cobranca()/gerar_comprovante() e esconde o método interno _salvar()
 # Cria imagens PNG de QR Code nas pastas de cobranças e de comprovantes
 class GeradorQRCode:
     # Pasta principal onde as imagens serão salvas

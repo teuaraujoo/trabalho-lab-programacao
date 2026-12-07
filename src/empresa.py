@@ -1,3 +1,4 @@
+# POO: ABSTRAÇÃO -> representa a empresa só com os dados necessários para a nota fiscal e o PIX
 # Dados fixos da empresa, usados na nota fiscal e no PIX
 class Empresa:
     # Guarda nome, CNPJ, telefone e chave PIX da empresa

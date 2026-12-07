@@ -24,6 +24,7 @@ def converter_preco(texto):
     return round(preco, 2)
 
 
+# POO: ENCAPSULAMENTO -> atributos protegidos (_nome, _descricao, _preco) acessados por @property e setters que validam os dados
 # Representa um produto à venda; os setters garantem que os dados sempre são válidos
 class Produto:
     # Se ninguém informar o código (produto novo), gera um código único
@@ -82,6 +83,7 @@ class Produto:
         return [self.codigo, self.nome, self.descricao, str(self.preco)]
 
 
+# POO: ABSTRAÇÃO -> esconde como os produtos são carregados e salvos no arquivo (listar, buscar, cadastrar, salvar)
 # Lista de produtos à venda (o catálogo TEM produtos), salva em arquivo
 class CatalogoProdutos:
     # Cria a lista e carrega os produtos já salvos

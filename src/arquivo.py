@@ -1,6 +1,7 @@
 from pathlib import Path
 
 
+# POO: ABSTRAÇÃO -> quem usa só chama ler() e gravar(), sem se preocupar em abrir/fechar o arquivo
 # Lê e grava registros em um arquivo de texto (um registro por linha, campos separados por ";")
 class ArquivoTexto:
     SEPARADOR = ";"  # atributo da CLASSE: igual para todos os arquivos

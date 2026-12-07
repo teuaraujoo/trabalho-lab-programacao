@@ -3,6 +3,7 @@ from abc import ABC, abstractmethod
 from terminal import confirmar, ler_decimal
 
 
+# POO: ABSTRAÇÃO -> agrupa o resultado de um pagamento (sucesso, mensagem, comprovante) em um só objeto
 # Resposta de um pagamento: se deu certo, a mensagem e o comprovante (só no PIX)
 class ResultadoPagamento:
     # O comprovante é opcional: se ninguém informar, fica None
@@ -16,6 +17,7 @@ class ResultadoPagamento:
         return self.mensagem
 
 
+# POO: ABSTRAÇÃO -> classe abstrata (ABC) com o método abstrato processar(); é a base para HERANÇA e POLIMORFISMO
 # Classe abstrata (um "contrato"): toda forma de pagamento TEM que implementar processar()
 class Pagamento(ABC):
     # Nome digitado pelo usuário e se essa forma exige identificar o cliente
@@ -33,6 +35,7 @@ class Pagamento(ABC):
         return self.nome
 
 
+# POO: HERANÇA + POLIMORFISMO -> herda de Pagamento e implementa processar() do seu jeito (calcula o troco)
 # Pagamento em dinheiro É UM Pagamento: confere o valor recebido e calcula o troco
 class PagamentoDinheiro(Pagamento):
     # Aproveita o __init__ da mãe com o nome "dinheiro"
@@ -48,6 +51,7 @@ class PagamentoDinheiro(Pagamento):
         return ResultadoPagamento(True, f"Pago em dinheiro. Troco: R$ {troco:.2f}")
 
 
+# POO: HERANÇA + POLIMORFISMO -> herda de Pagamento e implementa processar() do seu jeito (simulação aprovada)
 # Pagamento em cartão É UM Pagamento: simulação, sempre aprovado
 class PagamentoCartao(Pagamento):
     # Aproveita o __init__ da mãe com o nome "cartao"
@@ -59,6 +63,7 @@ class PagamentoCartao(Pagamento):
         return ResultadoPagamento(True, "Pagamento aprovado via cartão.")
 
 
+# POO: HERANÇA + POLIMORFISMO -> herda de Pagamento e implementa processar() do seu jeito (gera QR Codes)
 # Pagamento via PIX É UM Pagamento: gera QR Code de cobrança e, após a confirmação, o de comprovante
 class PagamentoPix(Pagamento):
     # Aproveita o __init__ da mãe e guarda o que é novo: empresa e gerador de QR Code

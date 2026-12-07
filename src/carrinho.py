@@ -1,6 +1,7 @@
 from produto import Produto
 
 
+# POO: ABSTRAÇÃO -> representa um item do carrinho só com o que importa (produto, quantidade, subtotal)
 # Um produto dentro do carrinho junto com a quantidade escolhida
 class ItemCarrinho:
     # Guarda o produto e a quantidade
@@ -17,6 +18,7 @@ class ItemCarrinho:
         return f"{self.quantidade}x {self.produto.nome} - R$ {self.subtotal():.2f}"
 
 
+# POO: ABSTRAÇÃO + ENCAPSULAMENTO -> a lista de itens só é alterada pelos métodos do carrinho (adicionar, limpar...)
 # Carrinho de compras (o carrinho TEM itens)
 class Carrinho:
     # A lista nasce no __init__: cada carrinho tem a sua

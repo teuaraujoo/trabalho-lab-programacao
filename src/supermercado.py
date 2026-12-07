@@ -9,6 +9,7 @@ from produto import CatalogoProdutos, Produto, converter_preco, validar_descrica
 from terminal import confirmar, ler_inteiro
 
 
+# POO: ABSTRAÇÃO + POLIMORFISMO -> usa os objetos pela interface; em pagar() chama pagamento.processar() sem saber qual é o tipo
 # O sistema do caixa: TEM catálogo, cadastro de clientes, carrinho e formas de pagamento
 class Supermercado:
     # Monta todas as partes do sistema (composição)
